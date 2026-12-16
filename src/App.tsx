@@ -1,15 +1,24 @@
 import { useMemo, useState } from 'react'
 import {
-  Activity, ArrowDownRight, ArrowUpRight, Bell, Bike, Box, Building2,
+  Activity, ArrowUpRight, Bell, Bike, Box,
   CalendarDays, Check, ChevronDown, ChevronRight, CircleHelp, Clock3,
   CreditCard, DollarSign, Home, Map, MapPin, Menu, Package, Search,
-  Settings, ShieldCheck, ShoppingBag, ShoppingCart, Store, Truck, Users,
+  Settings, ShieldCheck, ShoppingBag, Store, Users,
   Wallet, X, Zap
 } from 'lucide-react'
 
 type Role = 'cliente' | 'comercio' | 'repartidor' | 'admin'
 type NavItem = { label: string; icon: typeof Home }
-
+type Order = {
+  id: string
+  store: string
+  detail: string
+  time: string
+  distance: string
+  amount: string
+  status: string
+  color: string
+}
 const roleMeta: Record<Role, { label: string; subtitle: string; initials: string }> = {
   cliente: { label: 'Cliente', subtitle: 'Compra en comercios de tu zona', initials: 'CL' },
   comercio: { label: 'Comercio', subtitle: 'Administra tu negocio', initials: 'CO' },
@@ -99,7 +108,7 @@ function App() {
     <main className="main-area">
       <header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu" onClick={() => setMobileNav(true)} aria-label="Abrir menú"><Menu size={21}/></button><div className="breadcrumb">LocalTK <ChevronRight size={14}/><strong>{active}</strong></div></div><div className="top-actions"><div className="location-pill"><MapPin size={15}/>Temuco, Chile</div><button className="icon-button notification" onClick={() => action('No tienes notificaciones nuevas')} aria-label="Notificaciones"><Bell size={18}/><i/></button><div className="top-avatar">PR</div></div></header>
       <div className="content">
-        <section className="page-heading"><div><div className="eyebrow">{roleMeta[role].label.toUpperCase()} · LOCALTK DIGITAL</div><h1>{getHeading(role, active)}</h1><p>{getSubheading(role, active)}</p></div><div className="heading-actions"><button className="button button-soft" onClick={() => action('Reporte preparado para exportación')}><CalendarDays size={16}/> Últimos 7 días <ChevronDown size={14}/></button><button className="button button-primary" onClick={() => action(getPrimaryAction(role, active))}><Zap size={16}/>{getPrimaryLabel(role, active)}</button></div></section>
+        <section className="page-heading"><div><div className="eyebrow">{roleMeta[role].label.toUpperCase()} · LOCALTK DIGITAL</div><h1>{getHeading(role, active)}</h1><p>{getSubheading(role, active)}</p></div><div className="heading-actions"><button className="button button-soft" onClick={() => action('Reporte preparado para exportación')}><CalendarDays size={16}/> Últimos 7 días <ChevronDown size={14}/></button><button className="button button-primary" onClick={() => action(getPrimaryAction(role))}><Zap size={16}/>{getPrimaryLabel(role)}</button></div></section>
 
         {role === 'repartidor' && <RiderView available={available} setAvailable={setAvailable} filteredOrders={filteredOrders} query={query} setQuery={setQuery} action={action}/>}
         {role === 'comercio' && <MerchantView query={query} setQuery={setQuery} action={action}/>}
@@ -112,7 +121,21 @@ function App() {
   </div>
 }
 
-function RiderView({available, setAvailable, filteredOrders, query, setQuery, action}: any) {
+function RiderView({
+  available,
+  setAvailable,
+  filteredOrders,
+  query,
+  setQuery,
+  action,
+}: {
+  available: boolean
+  setAvailable: (value: boolean) => void
+  filteredOrders: Order[]
+  query: string
+  setQuery: (value: string) => void
+  action: (message: string) => void
+}) {
   return <>
     <div className="welcome-banner"><div className="welcome-symbol"><Bike size={24}/></div><div><strong>¡Hola, Carlos!</strong><span>Tu jornada está lista. Revisa los pedidos cercanos.</span></div><div className={`availability ${available ? 'is-on' : 'is-off'}`}><span className="pulse"/>{available ? 'Disponible' : 'No disponible'}<button onClick={() => setAvailable(!available)} aria-label="Cambiar disponibilidad"><span/></button></div></div>
     <div className="stats-grid"><Stat label="Entregas de hoy" value="8" trend="+2 vs. ayer" icon={Package}/><Stat label="Ganancias de hoy" value="$32.500" trend="+12,5%" icon={Wallet}/><Stat label="Distancia recorrida" value="24,6 km" icon={Map}/><Stat label="Calificación" value="4,9 / 5" trend="Excelente" icon={Activity}/></div>
@@ -139,13 +162,13 @@ function getSubheading(role: Role, active: string) {
   if (active !== navByRole[role][0].label) return `Administra y consulta ${active.toLowerCase()} desde tu espacio LocalTK.`
   return ({cliente:'Compra en comercios locales de forma simple y segura.',comercio:'Revisa tus ventas, pedidos y operación diaria.',repartidor:'Revisa tus oportunidades y mantén el control de tus entregas.',admin:'Monitorea la operación y el crecimiento del ecosistema.'} as Record<Role,string>)[role]
 }
-function getPrimaryLabel(role: Role, active: string) {
+function getPrimaryLabel(role: Role) {
   if (role==='cliente') return 'Buscar comercios'
   if (role==='comercio') return 'Nuevo producto'
   if (role==='repartidor') return 'Ver pedidos'
   return 'Nuevo usuario'
 }
-function getPrimaryAction(role: Role, active: string) {
+function getPrimaryAction(role: Role) {
   return ({cliente:'Abriendo catálogo de comercios',comercio:'Formulario de nuevo producto próximamente',repartidor:'Mostrando pedidos disponibles',admin:'Formulario de nuevo usuario próximamente'} as Record<Role,string>)[role]
 }
 export default App
